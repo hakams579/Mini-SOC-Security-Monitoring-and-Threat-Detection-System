@@ -1,0 +1,236 @@
+{
+  "generated_at": "2026-12-05T20:21:36",
+  "auth_events_count": 25,
+  "network_events_count": 12,
+  "alerts_count": 9,
+  "warnings": [],
+  "stats": {
+    "severity_counts": {
+      "CRITICAL": 2,
+      "HIGH": 6,
+      "MEDIUM": 1,
+      "LOW": 0
+    },
+    "auth_status_counts": {
+      "SUCCESS": 11,
+      "FAILED": 14
+    },
+    "network_allowed": 4,
+    "network_denied": 8,
+    "top_failing_ips": [
+      {
+        "ip": "192.0.2.15",
+        "count": 5
+      },
+      {
+        "ip": "198.51.100.77",
+        "count": 5
+      },
+      {
+        "ip": "203.0.113.200",
+        "count": 2
+      },
+      {
+        "ip": "10.0.14.19",
+        "count": 1
+      },
+      {
+        "ip": "10.0.18.12",
+        "count": 1
+      }
+    ],
+    "top_targeted_users": [
+      {
+        "username": "admin",
+        "count": 5
+      },
+      {
+        "username": "charlie.diaz",
+        "count": 2
+      },
+      {
+        "username": "guest",
+        "count": 2
+      },
+      {
+        "username": "alice.morgan",
+        "count": 1
+      },
+      {
+        "username": "bob.chen",
+        "count": 1
+      }
+    ],
+    "max_risk_score": 95
+  },
+  "alerts": [
+    {
+      "alert_id": "ALT-0001",
+      "rule_id": "SOC-AUTH-001",
+      "title": "Brute-Force Attack Followed by Successful Login",
+      "severity": "CRITICAL",
+      "risk_score": 95,
+      "timestamp": "2026-12-05T09:06:11",
+      "source_ip": "192.0.2.15",
+      "username": "admin",
+      "mitre_tactic": "Credential Access",
+      "mitre_technique": "T1110.001 (Brute Force: Password Guessing)",
+      "description": "Source IP 192.0.2.15 generated 5 failed logins against 'admin' within 10m and then succeeded.",
+      "recommended_action": "Immediately revoke active sessions for 'admin', force password/MFA reset, and block 192.0.2.15 at the perimeter.",
+      "evidence": [
+        "5 failed attempts between 2026-12-05T09:05:01 and 2026-12-05T09:06:11",
+        "Targeted account: admin",
+        "Successful login as 'admin' at 2026-12-05T09:06:48"
+      ]
+    },
+    {
+      "alert_id": "ALT-0002",
+      "rule_id": "SOC-TI-001",
+      "title": "Threat Intelligence Watchlist IP Match",
+      "severity": "CRITICAL",
+      "risk_score": 95,
+      "timestamp": "2026-12-05T21:10:12",
+      "source_ip": "203.0.113.200",
+      "username": "guest",
+      "mitre_tactic": "Command and Control / Initial Access",
+      "mitre_technique": "T1071 (Application Layer Protocol)",
+      "description": "Watchlist IP 203.0.113.200 (Reported C2 & automated scanner infrastructure) observed in 4 event(s).",
+      "recommended_action": "Ensure 203.0.113.200 is blocked across perimeter firewalls and EDR; investigate any allowed outbound hosts or targeted accounts.",
+      "evidence": [
+        "Auth FAILED for 'guest' at 2026-12-05T21:10:12",
+        "Auth FAILED for 'guest' at 2026-12-05T21:10:40",
+        "Network ALLOW outbound to 203.0.113.200:4444 (5,840,000 B) at 2026-12-05T11:30:00",
+        "Network DENY inbound from 203.0.113.200:3306 (640 B) at 2026-12-05T21:11:02"
+      ]
+    },
+    {
+      "alert_id": "ALT-0003",
+      "rule_id": "SOC-AUTH-004",
+      "title": "Impossible Travel / Anomalous Geolocation Login",
+      "severity": "HIGH",
+      "risk_score": 85,
+      "timestamp": "2026-12-05T11:02:15",
+      "source_ip": "10.0.15.44 -> 203.0.113.88",
+      "username": "diana.patel",
+      "mitre_tactic": "Defense Evasion / Initial Access",
+      "mitre_technique": "T1078 (Valid Accounts)",
+      "description": "User 'diana.patel' succeeded from UK-London and BR-SaoPaulo within 92 minutes.",
+      "recommended_action": "Contact 'diana.patel' to verify travel or VPN usage; revoke tokens if unconfirmed.",
+      "evidence": [
+        "Login 1: 2026-12-05T09:30:00 from UK-London (10.0.15.44)",
+        "Login 2: 2026-12-05T11:02:15 from BR-SaoPaulo (203.0.113.88)"
+      ]
+    },
+    {
+      "alert_id": "ALT-0004",
+      "rule_id": "SOC-NET-002",
+      "title": "Suspicious Outbound Network Connection",
+      "severity": "HIGH",
+      "risk_score": 84,
+      "timestamp": "2026-12-05T11:30:00",
+      "source_ip": "10.0.15.44",
+      "username": "N/A",
+      "mitre_tactic": "Command and Control / Exfiltration",
+      "mitre_technique": "T1071 / T1041 (Exfiltration Over C2 Channel)",
+      "description": "Internal host 10.0.15.44 had an allowed high-risk port 4444 with 5.57 MB outbound.",
+      "recommended_action": "Isolate host 10.0.15.44 if unauthorized, inspect running processes, and block destination 203.0.113.200:4444.",
+      "evidence": [
+        "10.0.15.44 -> 203.0.113.200:4444 (TCP)",
+        "Action: ALLOW | Bytes out: 5,840,000"
+      ]
+    },
+    {
+      "alert_id": "ALT-0005",
+      "rule_id": "SOC-AUTH-002",
+      "title": "Password Spraying Activity Detected",
+      "severity": "HIGH",
+      "risk_score": 80,
+      "timestamp": "2026-12-05T10:13:37",
+      "source_ip": "198.51.100.77",
+      "username": "5 accounts",
+      "mitre_tactic": "Credential Access",
+      "mitre_technique": "T1110.003 (Brute Force: Password Spraying)",
+      "description": "Source IP 198.51.100.77 attempted logins against 5 distinct accounts within 15m.",
+      "recommended_action": "Block 198.51.100.77, enforce MFA across targeted accounts, and audit for weak passwords.",
+      "evidence": [
+        "Targeted accounts: alice.morgan, bob.chen, charlie.diaz, diana.patel, svc_backup",
+        "Window: 2026-12-05T10:12:04 -> 2026-12-05T10:13:37"
+      ]
+    },
+    {
+      "alert_id": "ALT-0006",
+      "rule_id": "SOC-NET-001",
+      "title": "Network Port Scan Detected",
+      "severity": "HIGH",
+      "risk_score": 78,
+      "timestamp": "2026-12-05T09:10:13",
+      "source_ip": "192.0.2.15",
+      "username": "N/A",
+      "mitre_tactic": "Discovery",
+      "mitre_technique": "T1046 (Network Service Discovery)",
+      "description": "Source IP 192.0.2.15 probed 7 distinct ports across 1 host(s) within 5m.",
+      "recommended_action": "Block 192.0.2.15 on firewall/IPS and inspect target host(s) 10.0.50.10.",
+      "evidence": [
+        "Scanned ports: 22, 23, 80, 443, 445, 3389, 8080",
+        "Target IP(s): 10.0.50.10"
+      ]
+    },
+    {
+      "alert_id": "ALT-0007",
+      "rule_id": "SOC-TI-001",
+      "title": "Threat Intelligence Watchlist IP Match",
+      "severity": "HIGH",
+      "risk_score": 78,
+      "timestamp": "2026-12-05T10:12:04",
+      "source_ip": "198.51.100.77",
+      "username": "alice.morgan, bob.chen, charlie.diaz, diana.patel, svc_backup",
+      "mitre_tactic": "Command and Control / Initial Access",
+      "mitre_technique": "T1071 (Application Layer Protocol)",
+      "description": "Watchlist IP 198.51.100.77 (Known credential-stuffing botnet node) observed in 5 event(s).",
+      "recommended_action": "Ensure 198.51.100.77 is blocked across perimeter firewalls and EDR; investigate any allowed outbound hosts or targeted accounts.",
+      "evidence": [
+        "Auth FAILED for 'alice.morgan' at 2026-12-05T10:12:04",
+        "Auth FAILED for 'bob.chen' at 2026-12-05T10:12:25",
+        "Auth FAILED for 'charlie.diaz' at 2026-12-05T10:12:49",
+        "Auth FAILED for 'diana.patel' at 2026-12-05T10:13:11",
+        "Auth FAILED for 'svc_backup' at 2026-12-05T10:13:37"
+      ]
+    },
+    {
+      "alert_id": "ALT-0008",
+      "rule_id": "SOC-AUTH-003",
+      "title": "Off-Hours Privileged Account Login",
+      "severity": "HIGH",
+      "risk_score": 75,
+      "timestamp": "2026-12-05T02:14:08",
+      "source_ip": "198.51.100.42",
+      "username": "root",
+      "mitre_tactic": "Initial Access / Persistence",
+      "mitre_technique": "T1078 (Valid Accounts)",
+      "description": "Privileged account 'root' logged in at 02:14:08 (outside 06:00-22:00).",
+      "recommended_action": "Verify change ticket or on-call activity with 'root' and review commands executed on 'bastion-jump'.",
+      "evidence": [
+        "Method: KEY | Location: NL-Amsterdam",
+        "Source IP classification: External (198.51.100.42)"
+      ]
+    },
+    {
+      "alert_id": "ALT-0009",
+      "rule_id": "SOC-AUTH-003",
+      "title": "Off-Hours Privileged Account Login",
+      "severity": "MEDIUM",
+      "risk_score": 55,
+      "timestamp": "2026-12-05T03:41:55",
+      "source_ip": "10.0.99.5",
+      "username": "secops_admin",
+      "mitre_tactic": "Initial Access / Persistence",
+      "mitre_technique": "T1078 (Valid Accounts)",
+      "description": "Privileged account 'secops_admin' logged in at 03:41:55 (outside 06:00-22:00).",
+      "recommended_action": "Verify change ticket or on-call activity with 'secops_admin' and review commands executed on 'sec-workstation'.",
+      "evidence": [
+        "Method: MFA | Location: US-East",
+        "Source IP classification: Internal (10.0.99.5)"
+      ]
+    }
+  ]
+}

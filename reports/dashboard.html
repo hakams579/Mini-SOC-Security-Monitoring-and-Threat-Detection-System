@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini SOC Triage Dashboard</title>
+<style>
+  :root {
+    --bg: #0b1120; --panel: #111827; --border: #1f2937; --text: #e5e7eb;
+    --muted: #9ca3af; --crit: #ef4444; --high: #f59e0b; --med: #06b6d4; --low: #22c55e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 24px; }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+  h1 { margin: 0; font-size: 1.6rem; letter-spacing: 0.02em; }
+  .muted { color: var(--muted); font-size: 0.85rem; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .kpi-val { font-size: 1.7rem; font-weight: 700; margin-top: 4px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .bar-row { display: grid; grid-template-columns: 140px 1fr 36px; align-items: center; gap: 10px; margin: 8px 0; font-size: 0.88rem; }
+  .bar-track { height: 8px; background: #1f2937; border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8); border-radius: 99px; }
+  .bar-count { text-align: right; color: var(--muted); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .btn { background: var(--panel); color: var(--text); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+  .btn.active { border-color: #38bdf8; background: #172554; }
+  input[type=search] { margin-left: auto; background: var(--panel); border: 1px solid var(--border); color: var(--text); padding: 7px 12px; border-radius: 6px; min-width: 240px; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 12px; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 0.9rem; }
+  th { background: #0f172a; color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+  .sev { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; }
+  .sev-critical { background: rgba(239,68,68,.2); color: var(--crit); }
+  .sev-high { background: rgba(245,158,11,.2); color: var(--high); }
+  .sev-medium { background: rgba(6,182,212,.2); color: var(--med); }
+  .sev-low { background: rgba(34,197,94,.2); color: var(--low); }
+  .ev-list { margin: 6px 0; padding-left: 18px; color: #cbd5e1; font-size: 0.83rem; }
+  .action-box { margin-top: 6px; padding: 6px 10px; background: #0f172a; border-left: 3px solid #38bdf8; border-radius: 4px; font-size: 0.83rem; }
+  code { background: #1e293b; padding: 2px 6px; border-radius: 4px; font-size: 0.83rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Mini SOC Security Operations Dashboard</h1>
+      <div class="muted">Auth events: 25 &middot; Network events: 12</div>
+    </div>
+    <div class="muted">Max Risk Score: <strong>95/100</strong></div>
+  </header>
+
+  <section class="kpis">
+    <div class="card"><div class="muted">Total Alerts</div><div class="kpi-val">9</div></div>
+    <div class="card"><div class="muted">Critical</div><div class="kpi-val" style="color:var(--crit)">2</div></div>
+    <div class="card"><div class="muted">High</div><div class="kpi-val" style="color:var(--high)">6</div></div>
+    <div class="card"><div class="muted">Medium</div><div class="kpi-val" style="color:var(--med)">1</div></div>
+    <div class="card"><div class="muted">Low</div><div class="kpi-val" style="color:var(--low)">0</div></div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <strong>Top Failing Source IPs</strong>
+      <div class='bar-row'><span class='bar-label'>192.0.2.15</span><div class='bar-track'><div class='bar-fill' style='width:100%'></div></div><span class='bar-count'>5</span></div><div class='bar-row'><span class='bar-label'>198.51.100.77</span><div class='bar-track'><div class='bar-fill' style='width:100%'></div></div><span class='bar-count'>5</span></div><div class='bar-row'><span class='bar-label'>203.0.113.200</span><div class='bar-track'><div class='bar-fill' style='width:40%'></div></div><span class='bar-count'>2</span></div><div class='bar-row'><span class='bar-label'>10.0.14.19</span><div class='bar-track'><div class='bar-fill' style='width:20%'></div></div><span class='bar-count'>1</span></div><div class='bar-row'><span class='bar-label'>10.0.18.12</span><div class='bar-track'><div class='bar-fill' style='width:20%'></div></div><span class='bar-count'>1</span></div>
+    </div>
+    <div class="card">
+      <strong>Top Targeted Accounts</strong>
+      <div class='bar-row'><span class='bar-label'>admin</span><div class='bar-track'><div class='bar-fill' style='width:100%'></div></div><span class='bar-count'>5</span></div><div class='bar-row'><span class='bar-label'>charlie.diaz</span><div class='bar-track'><div class='bar-fill' style='width:40%'></div></div><span class='bar-count'>2</span></div><div class='bar-row'><span class='bar-label'>guest</span><div class='bar-track'><div class='bar-fill' style='width:40%'></div></div><span class='bar-count'>2</span></div><div class='bar-row'><span class='bar-label'>alice.morgan</span><div class='bar-track'><div class='bar-fill' style='width:20%'></div></div><span class='bar-count'>1</span></div><div class='bar-row'><span class='bar-label'>bob.chen</span><div class='bar-track'><div class='bar-fill' style='width:20%'></div></div><span class='bar-count'>1</span></div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <button class="btn active" data-filter="ALL">All</button>
+    <button class="btn" data-filter="CRITICAL">Critical</button>
+    <button class="btn" data-filter="HIGH">High</button>
+    <button class="btn" data-filter="MEDIUM">Medium</button>
+    <button class="btn" data-filter="LOW">Low</button>
+    <input id="searchBox" type="search" placeholder="Filter by IP, user, rule, title...">
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Severity</th><th>Alert</th><th>Risk</th><th>Timestamp</th>
+        <th>Summary &amp; Evidence</th><th>Source IP</th><th>User</th><th>MITRE ATT&amp;CK</th>
+      </tr>
+    </thead>
+    <tbody id="alertTable">
+      <tr class='alert-row' data-severity='CRITICAL' data-search='brute-force attack followed by successful login 192.0.2.15 admin soc-auth-001'><td><span class='sev sev-critical'>CRITICAL</span></td><td><strong>ALT-0001</strong><br><span class='muted'>SOC-AUTH-001</span></td><td>95</td><td>2026-12-05 09:06:11</td><td><strong>Brute-Force Attack Followed by Successful Login</strong><div class='muted'>Source IP 192.0.2.15 generated 5 failed logins against &#x27;admin&#x27; within 10m and then succeeded.</div><ul class='ev-list'><li>5 failed attempts between 2026-12-05T09:05:01 and 2026-12-05T09:06:11</li><li>Targeted account: admin</li><li>Successful login as &#x27;admin&#x27; at 2026-12-05T09:06:48</li></ul><div class='action-box'><strong>Playbook:</strong> Immediately revoke active sessions for &#x27;admin&#x27;, force password/MFA reset, and block 192.0.2.15 at the perimeter.</div></td><td><code>192.0.2.15</code></td><td>admin</td><td><span class='muted'>T1110.001 (Brute Force: Password Guessing)</span></td></tr><tr class='alert-row' data-severity='CRITICAL' data-search='threat intelligence watchlist ip match 203.0.113.200 guest soc-ti-001'><td><span class='sev sev-critical'>CRITICAL</span></td><td><strong>ALT-0002</strong><br><span class='muted'>SOC-TI-001</span></td><td>95</td><td>2026-12-05 21:10:12</td><td><strong>Threat Intelligence Watchlist IP Match</strong><div class='muted'>Watchlist IP 203.0.113.200 (Reported C2 &amp; automated scanner infrastructure) observed in 4 event(s).</div><ul class='ev-list'><li>Auth FAILED for &#x27;guest&#x27; at 2026-12-05T21:10:12</li><li>Auth FAILED for &#x27;guest&#x27; at 2026-12-05T21:10:40</li><li>Network ALLOW outbound to 203.0.113.200:4444 (5,840,000 B) at 2026-12-05T11:30:00</li><li>Network DENY inbound from 203.0.113.200:3306 (640 B) at 2026-12-05T21:11:02</li></ul><div class='action-box'><strong>Playbook:</strong> Ensure 203.0.113.200 is blocked across perimeter firewalls and EDR; investigate any allowed outbound hosts or targeted accounts.</div></td><td><code>203.0.113.200</code></td><td>guest</td><td><span class='muted'>T1071 (Application Layer Protocol)</span></td></tr><tr class='alert-row' data-severity='HIGH' data-search='impossible travel / anomalous geolocation login 10.0.15.44 -&gt; 203.0.113.88 diana.patel soc-auth-004'><td><span class='sev sev-high'>HIGH</span></td><td><strong>ALT-0003</strong><br><span class='muted'>SOC-AUTH-004</span></td><td>85</td><td>2026-12-05 11:02:15</td><td><strong>Impossible Travel / Anomalous Geolocation Login</strong><div class='muted'>User &#x27;diana.patel&#x27; succeeded from UK-London and BR-SaoPaulo within 92 minutes.</div><ul class='ev-list'><li>Login 1: 2026-12-05T09:30:00 from UK-London (10.0.15.44)</li><li>Login 2: 2026-12-05T11:02:15 from BR-SaoPaulo (203.0.113.88)</li></ul><div class='action-box'><strong>Playbook:</strong> Contact &#x27;diana.patel&#x27; to verify travel or VPN usage; revoke tokens if unconfirmed.</div></td><td><code>10.0.15.44 -&gt; 203.0.113.88</code></td><td>diana.patel</td><td><span class='muted'>T1078 (Valid Accounts)</span></td></tr><tr class='alert-row' data-severity='HIGH' data-search='suspicious outbound network connection 10.0.15.44 n/a soc-net-002'><td><span class='sev sev-high'>HIGH</span></td><td><strong>ALT-0004</strong><br><span class='muted'>SOC-NET-002</span></td><td>84</td><td>2026-12-05 11:30:00</td><td><strong>Suspicious Outbound Network Connection</strong><div class='muted'>Internal host 10.0.15.44 had an allowed high-risk port 4444 with 5.57 MB outbound.</div><ul class='ev-list'><li>10.0.15.44 -&gt; 203.0.113.200:4444 (TCP)</li><li>Action: ALLOW | Bytes out: 5,840,000</li></ul><div class='action-box'><strong>Playbook:</strong> Isolate host 10.0.15.44 if unauthorized, inspect running processes, and block destination 203.0.113.200:4444.</div></td><td><code>10.0.15.44</code></td><td>N/A</td><td><span class='muted'>T1071 / T1041 (Exfiltration Over C2 Channel)</span></td></tr><tr class='alert-row' data-severity='HIGH' data-search='password spraying activity detected 198.51.100.77 5 accounts soc-auth-002'><td><span class='sev sev-high'>HIGH</span></td><td><strong>ALT-0005</strong><br><span class='muted'>SOC-AUTH-002</span></td><td>80</td><td>2026-12-05 10:13:37</td><td><strong>Password Spraying Activity Detected</strong><div class='muted'>Source IP 198.51.100.77 attempted logins against 5 distinct accounts within 15m.</div><ul class='ev-list'><li>Targeted accounts: alice.morgan, bob.chen, charlie.diaz, diana.patel, svc_backup</li><li>Window: 2026-12-05T10:12:04 -&gt; 2026-12-05T10:13:37</li></ul><div class='action-box'><strong>Playbook:</strong> Block 198.51.100.77, enforce MFA across targeted accounts, and audit for weak passwords.</div></td><td><code>198.51.100.77</code></td><td>5 accounts</td><td><span class='muted'>T1110.003 (Brute Force: Password Spraying)</span></td></tr><tr class='alert-row' data-severity='HIGH' data-search='network port scan detected 192.0.2.15 n/a soc-net-001'><td><span class='sev sev-high'>HIGH</span></td><td><strong>ALT-0006</strong><br><span class='muted'>SOC-NET-001</span></td><td>78</td><td>2026-12-05 09:10:13</td><td><strong>Network Port Scan Detected</strong><div class='muted'>Source IP 192.0.2.15 probed 7 distinct ports across 1 host(s) within 5m.</div><ul class='ev-list'><li>Scanned ports: 22, 23, 80, 443, 445, 3389, 8080</li><li>Target IP(s): 10.0.50.10</li></ul><div class='action-box'><strong>Playbook:</strong> Block 192.0.2.15 on firewall/IPS and inspect target host(s) 10.0.50.10.</div></td><td><code>192.0.2.15</code></td><td>N/A</td><td><span class='muted'>T1046 (Network Service Discovery)</span></td></tr><tr class='alert-row' data-severity='HIGH' data-search='threat intelligence watchlist ip match 198.51.100.77 alice.morgan, bob.chen, charlie.diaz, diana.patel, svc_backup soc-ti-001'><td><span class='sev sev-high'>HIGH</span></td><td><strong>ALT-0007</strong><br><span class='muted'>SOC-TI-001</span></td><td>78</td><td>2026-12-05 10:12:04</td><td><strong>Threat Intelligence Watchlist IP Match</strong><div class='muted'>Watchlist IP 198.51.100.77 (Known credential-stuffing botnet node) observed in 5 event(s).</div><ul class='ev-list'><li>Auth FAILED for &#x27;alice.morgan&#x27; at 2026-12-05T10:12:04</li><li>Auth FAILED for &#x27;bob.chen&#x27; at 2026-12-05T10:12:25</li><li>Auth FAILED for &#x27;charlie.diaz&#x27; at 2026-12-05T10:12:49</li><li>Auth FAILED for &#x27;diana.patel&#x27; at 2026-12-05T10:13:11</li><li>Auth FAILED for &#x27;svc_backup&#x27; at 2026-12-05T10:13:37</li></ul><div class='action-box'><strong>Playbook:</strong> Ensure 198.51.100.77 is blocked across perimeter firewalls and EDR; investigate any allowed outbound hosts or targeted accounts.</div></td><td><code>198.51.100.77</code></td><td>alice.morgan, bob.chen, charlie.diaz, diana.patel, svc_backup</td><td><span class='muted'>T1071 (Application Layer Protocol)</span></td></tr><tr class='alert-row' data-severity='HIGH' data-search='off-hours privileged account login 198.51.100.42 root soc-auth-003'><td><span class='sev sev-high'>HIGH</span></td><td><strong>ALT-0008</strong><br><span class='muted'>SOC-AUTH-003</span></td><td>75</td><td>2026-12-05 02:14:08</td><td><strong>Off-Hours Privileged Account Login</strong><div class='muted'>Privileged account &#x27;root&#x27; logged in at 02:14:08 (outside 06:00-22:00).</div><ul class='ev-list'><li>Method: KEY | Location: NL-Amsterdam</li><li>Source IP classification: External (198.51.100.42)</li></ul><div class='action-box'><strong>Playbook:</strong> Verify change ticket or on-call activity with &#x27;root&#x27; and review commands executed on &#x27;bastion-jump&#x27;.</div></td><td><code>198.51.100.42</code></td><td>root</td><td><span class='muted'>T1078 (Valid Accounts)</span></td></tr><tr class='alert-row' data-severity='MEDIUM' data-search='off-hours privileged account login 10.0.99.5 secops_admin soc-auth-003'><td><span class='sev sev-medium'>MEDIUM</span></td><td><strong>ALT-0009</strong><br><span class='muted'>SOC-AUTH-003</span></td><td>55</td><td>2026-12-05 03:41:55</td><td><strong>Off-Hours Privileged Account Login</strong><div class='muted'>Privileged account &#x27;secops_admin&#x27; logged in at 03:41:55 (outside 06:00-22:00).</div><ul class='ev-list'><li>Method: MFA | Location: US-East</li><li>Source IP classification: Internal (10.0.99.5)</li></ul><div class='action-box'><strong>Playbook:</strong> Verify change ticket or on-call activity with &#x27;secops_admin&#x27; and review commands executed on &#x27;sec-workstation&#x27;.</div></td><td><code>10.0.99.5</code></td><td>secops_admin</td><td><span class='muted'>T1078 (Valid Accounts)</span></td></tr>
+    </tbody>
+  </table>
+</div>
+<script>
+  const buttons = document.querySelectorAll('.btn[data-filter]');
+  const searchBox = document.getElementById('searchBox');
+  const rows = document.querySelectorAll('.alert-row');
+  let activeSeverity = 'ALL';
+
+  function applyFilters() {
+    const q = searchBox.value.trim().toLowerCase();
+    rows.forEach(row => {
+      const sevMatch = activeSeverity === 'ALL' || row.dataset.severity === activeSeverity;
+      const textMatch = !q || row.dataset.search.includes(q);
+      row.style.display = (sevMatch && textMatch) ? '' : 'none';
+    });
+  }
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeSeverity = btn.dataset.filter;
+      applyFilters();
+    });
+  });
+  searchBox.addEventListener('input', applyFilters);
+</script>
+</body>
+</html>

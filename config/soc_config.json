@@ -1,0 +1,30 @@
+{
+  "thresholds": {
+    "brute_force_failures": 5,
+    "brute_force_window_minutes": 10,
+    "password_spray_users": 4,
+    "password_spray_window_minutes": 15,
+    "impossible_travel_minutes": 120,
+    "port_scan_ports": 5,
+    "port_scan_window_minutes": 5,
+    "large_outbound_bytes": 1048576
+  },
+  "business_hours": {
+    "start_hour": 6,
+    "end_hour": 22
+  },
+  "privileged_accounts": [
+    "admin",
+    "root",
+    "secops_admin",
+    "svc_backup",
+    "svc_deploy",
+    "administrator"
+  ],
+  "high_risk_ports": [23, 445, 3389, 4444, 5900, 6667, 31337],
+  "malicious_ip_watchlist": {
+    "198.51.100.77": "Known credential-stuffing botnet node",
+    "203.0.113.200": "Reported C2 & automated scanner infrastructure",
+    "192.0.2.99": "Tor exit node flagged in recent incident"
+  }
+}
